@@ -1,5 +1,3 @@
-import { PDFParse } from "pdf-parse";
-
 export interface PageText {
   page: number;
   text: string;
@@ -10,6 +8,9 @@ export interface PageText {
  * like "[report.pdf, p.12]" possible later.
  */
 export async function extractPages(buffer: Buffer): Promise<{ pages: PageText[]; pageCount: number }> {
+  // Loaded on first use: pdf-parse sets up a PDF engine (and a native canvas helper) when
+  // imported, and routes that only list or delete documents shouldn't pay for, or fail on, that.
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: new Uint8Array(buffer) });
   try {
     const result = await parser.getText();

@@ -9,6 +9,11 @@ const ONNX_LINUX_FILES = [
   "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
 ];
 
+const CANVAS_LINUX_FILES = [
+  "node_modules/@napi-rs/canvas/**",
+  "node_modules/@napi-rs/canvas-linux-x64-gnu/**",
+];
+
 const nextConfig: NextConfig = {
   // Self-contained server build, only for the Docker image.
   // Plain `npm start` needs the normal output.
@@ -30,7 +35,9 @@ const nextConfig: NextConfig = {
   // (~46 MB) are included, which is what Vercel runs on.
   outputFileTracingIncludes: {
     "/api/chat": ONNX_LINUX_FILES,
-    "/api/upload": ONNX_LINUX_FILES,
+    // pdf-parse's PDF engine needs DOMMatrix, which @napi-rs/canvas provides in Node; it is
+    // also loaded in a way the bundler can't follow.
+    "/api/upload": [...ONNX_LINUX_FILES, ...CANVAS_LINUX_FILES],
   },
   // Locally cached models stay out of the bundle: on Vercel they download to /tmp on first use.
   outputFileTracingExcludes: {
