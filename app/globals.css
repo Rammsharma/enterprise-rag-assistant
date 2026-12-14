@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgb(56 189 248 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(129 140 248 / 0.10), transparent 60%),
+    #070a12;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+/* Glass panel used across pages */
+.panel {
+  background: rgb(15 23 42 / 0.6);
+  border: 1px solid rgb(148 163 184 / 0.12);
+  border-radius: 1rem;
+  backdrop-filter: blur(12px);
+}
+
+/* Markdown answers */
+.answer p { margin: 0.5rem 0; line-height: 1.65; }
+.answer ul, .answer ol { margin: 0.5rem 0 0.5rem 1.25rem; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer li { margin: 0.2rem 0; }
+.answer strong { color: #f8fafc; }
+.answer code { background: rgb(148 163 184 / 0.15); padding: 0.1rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
+.answer table { border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; display: block; overflow-x: auto; }
+.answer th, .answer td { border: 1px solid rgb(148 163 184 / 0.2); padding: 0.35rem 0.6rem; text-align: left; }
+.answer th { background: rgb(148 163 184 / 0.08); }
+
+/* Blinking cursor while the answer streams */
+.streaming-cursor::after {
+  content: "▍";
+  margin-left: 2px;
+  color: #38bdf8;
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+
+/* PDF highlight boxes in the viewer */
+.pdf-highlight {
+  position: absolute;
+  background: rgb(250 204 21 / 0.38);
+  mix-blend-mode: multiply;
+  border-radius: 2px;
+  pointer-events: none;
 }
