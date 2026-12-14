@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   // Pin the project root so a stray lockfile in a parent folder can't change it.
   outputFileTracingRoot: projectRoot,
-  turbopack: { root: projectRoot },
+  turbopack: {
+    root: projectRoot,
+    // pdfjs-dist mentions the optional Node "canvas" package; it isn't installed on Vercel
+    // (its native build fails there), and the browser viewer never uses it.
+    resolveAlias: { canvas: "./lib/empty-module.cjs" },
+  },
   // Native / heavy Node packages are loaded from node_modules at runtime instead of
   // being bundled: ONNX runtime (local models), pdf-parse, and the MongoDB driver.
   serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node", "pdf-parse", "mongodb"],
