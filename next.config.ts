@@ -18,9 +18,11 @@ const SHARP_LINUX_FILES = [
   "node_modules/**/@img/sharp-libvips-linux-x64/**",
 ];
 
-const CANVAS_LINUX_FILES = [
+const PDF_PARSE_FILES = [
   "node_modules/@napi-rs/canvas/**",
   "node_modules/@napi-rs/canvas-linux-x64-gnu/**",
+  // pdf-parse runs pdfjs's worker in-process and imports it by path, so the trace misses it.
+  "node_modules/pdf-parse/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
 ];
 
 const nextConfig: NextConfig = {
@@ -46,7 +48,7 @@ const nextConfig: NextConfig = {
     "/api/chat": [...ONNX_LINUX_FILES, ...SHARP_LINUX_FILES],
     // pdf-parse's PDF engine needs DOMMatrix, which @napi-rs/canvas provides in Node; it is
     // also loaded in a way the bundler can't follow.
-    "/api/upload": [...ONNX_LINUX_FILES, ...SHARP_LINUX_FILES, ...CANVAS_LINUX_FILES],
+    "/api/upload": [...ONNX_LINUX_FILES, ...SHARP_LINUX_FILES, ...PDF_PARSE_FILES],
   },
   // Locally cached models stay out of the bundle: on Vercel they download to /tmp on first use.
   outputFileTracingExcludes: {
