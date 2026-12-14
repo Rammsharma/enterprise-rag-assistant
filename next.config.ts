@@ -5,6 +5,8 @@ const projectRoot = process.cwd();
 const ONNX_LINUX_FILES = [
   "node_modules/onnxruntime-node/package.json",
   "node_modules/onnxruntime-node/dist/**",
+  // Its CommonJS build loads onnxruntime-common's CommonJS files, which the trace misses.
+  "node_modules/onnxruntime-common/**",
   "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/onnxruntime_binding.node",
   "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
 ];
