@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUserId } from "@/lib/auth";
 import { collections } from "@/lib/mongo";
-import { deleteDocument } from "@/lib/ingest";
+import { deleteDocument } from "@/lib/documents";
 import { badRequest, notFound, parseObjectId, unauthorized } from "@/lib/http";
 import { SHARED_OWNER } from "@/lib/types";
 

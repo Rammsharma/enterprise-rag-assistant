@@ -174,13 +174,3 @@ async function waitUntilSearchable(docId: ObjectId, sampleVector: number[], expe
   }
   console.warn(`[ingest] ${docId} not fully searchable after 30 s; it will appear shortly.`);
 }
-
-/** Deletes a document, its chunks and its file. */
-export async function deleteDocument(docId: ObjectId) {
-  const { documents, chunks } = await collections();
-  const doc = await documents.findOne({ _id: docId });
-  if (!doc) return;
-  await chunks.deleteMany({ docId });
-  await deletePdf(doc.fileId);
-  await documents.deleteOne({ _id: docId });
-}

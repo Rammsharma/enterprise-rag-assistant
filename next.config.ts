@@ -9,6 +9,13 @@ const ONNX_LINUX_FILES = [
   "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
 ];
 
+// sharp (image library the ML library imports at startup): its Linux binding and libvips core,
+// which the bundler misses. "**/" covers both a hoisted and a nested install.
+const SHARP_LINUX_FILES = [
+  "node_modules/**/@img/sharp-linux-x64/**",
+  "node_modules/**/@img/sharp-libvips-linux-x64/**",
+];
+
 const CANVAS_LINUX_FILES = [
   "node_modules/@napi-rs/canvas/**",
   "node_modules/@napi-rs/canvas-linux-x64-gnu/**",
@@ -34,10 +41,10 @@ const nextConfig: NextConfig = {
   // 250 MB, and the package ships binaries for every OS (~300 MB): only the Linux x64 ones
   // (~46 MB) are included, which is what Vercel runs on.
   outputFileTracingIncludes: {
-    "/api/chat": ONNX_LINUX_FILES,
+    "/api/chat": [...ONNX_LINUX_FILES, ...SHARP_LINUX_FILES],
     // pdf-parse's PDF engine needs DOMMatrix, which @napi-rs/canvas provides in Node; it is
     // also loaded in a way the bundler can't follow.
-    "/api/upload": [...ONNX_LINUX_FILES, ...CANVAS_LINUX_FILES],
+    "/api/upload": [...ONNX_LINUX_FILES, ...SHARP_LINUX_FILES, ...CANVAS_LINUX_FILES],
   },
   // Locally cached models stay out of the bundle: on Vercel they download to /tmp on first use.
   outputFileTracingExcludes: {
