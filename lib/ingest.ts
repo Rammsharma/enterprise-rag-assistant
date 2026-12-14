@@ -5,10 +5,10 @@ import { extractPages } from "./pdf";
 import { chunkPages } from "./chunker";
 import { extractVisuals } from "./gemini";
 import { embedDocuments } from "./models";
-import { TEXT_INDEX, VECTOR_INDEX } from "./constants";
+import { MAX_PDF_BYTES, MAX_PDF_MB, TEXT_INDEX, VECTOR_INDEX } from "./constants";
 import type { ChunkKind, ChunkRecord, DocumentRecord } from "./types";
 
-export const MAX_PDF_BYTES = 10 * 1024 * 1024;
+export { MAX_PDF_BYTES };
 
 export interface IngestProgress {
   stage: "store" | "parse" | "visuals" | "embed" | "save" | "done" | "error";
@@ -43,7 +43,7 @@ export async function ingestPdf(opts: IngestOptions): Promise<string> {
   const { documents, chunks } = await collections();
 
   if (!looksLikePdf(buffer)) throw new Error("File is not a PDF");
-  if (buffer.length > MAX_PDF_BYTES) throw new Error("PDF is larger than 10 MB");
+  if (buffer.length > MAX_PDF_BYTES) throw new Error(`PDF is larger than ${MAX_PDF_MB} MB`);
 
   progress({ stage: "store", message: "Saving file" });
   const fileId = await savePdf(buffer, filename, ownerId);

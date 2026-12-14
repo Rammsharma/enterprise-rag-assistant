@@ -1,6 +1,7 @@
 import { currentUserId } from "@/lib/auth";
 import { badRequest, unauthorized } from "@/lib/http";
 import { ingestPdf, MAX_PDF_BYTES, type IngestProgress } from "@/lib/ingest";
+import { MAX_PDF_MB } from "@/lib/constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   const form = await req.formData();
   const file = form.get("file");
   if (!(file instanceof File)) return badRequest("No file uploaded");
-  if (file.size > MAX_PDF_BYTES) return badRequest("PDF must be 10 MB or smaller");
+  if (file.size > MAX_PDF_BYTES) return badRequest(`PDF must be ${MAX_PDF_MB} MB or smaller`);
   if (!file.name.toLowerCase().endsWith(".pdf")) return badRequest("Only PDF files are supported");
 
   const docTypeRaw = String(form.get("docType") || "general").trim();

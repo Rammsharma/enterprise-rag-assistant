@@ -1,4 +1,4 @@
-# Docker image for Hugging Face Spaces (free CPU Space, 16 GB RAM).
+# Docker image for self-hosting (any machine or container platform with about 2 GB of RAM).
 # Also runs anywhere Docker runs:  docker build -t rag . && docker run -p 7860:7860 --env-file .env.local rag
 
 FROM node:20-bookworm-slim AS deps

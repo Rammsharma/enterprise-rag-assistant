@@ -4,7 +4,7 @@ Chat with a library of PDFs. Answers stream in token by token, show every step t
 exact page they came from, highlighted in the PDF. Retrieval quality and latency are measured and shown on a
 public dashboard.
 
-Runs entirely on free tiers: **MongoDB Atlas M0**, **Google Gemini API**, and **Hugging Face Spaces**.
+Runs entirely on free tiers: **MongoDB Atlas M0**, **Google Gemini API**, and **Vercel Hobby**.
 
 ## Features
 
@@ -21,7 +21,7 @@ Runs entirely on free tiers: **MongoDB Atlas M0**, **Google Gemini API**, and **
 ## Architecture
 
 ```
- Browser ──► Next.js 16 (React UI + Node.js API routes) — Docker on Hugging Face Spaces
+ Browser ──► Next.js 16 (React UI + Node.js API routes) — on Vercel
                │  • bge-small-en-v1.5 embeddings + ms-marco MiniLM reranker (Transformers.js, local CPU)
                │  • LangGraph.js retrieval agent · Auth.js
                ├──► MongoDB Atlas M0
@@ -114,23 +114,33 @@ npm run eval                       # runs 3 setups, prints the table, saves it f
 A result counts as correct when it comes from the same document **and page** as the chunk the question was
 written from. Setups compared: vector only · hybrid (vector + BM25) · hybrid + rerank.
 
-## Deploy free on Hugging Face Spaces
+## Deploy free on Vercel
 
-1. Create a new Space → SDK **Docker** → *Blank*, hardware **CPU basic (free)**.
-2. Push this repository to the Space. The Space's own `README.md` needs this header:
-   ```yaml
-   ---
-   title: RAG Assistant
-   sdk: docker
-   app_port: 7860
-   ---
-   ```
-3. In the Space settings, add **secrets**: `MONGODB_URI`, `GEMINI_API_KEY`, `AUTH_SECRET`, and optionally
-   `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` / `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET`
-   (OAuth callback: `https://<your-space>.hf.space/api/auth/callback/google`).
-4. In MongoDB Atlas *Network Access*, allow `0.0.0.0/0` (Spaces have no fixed IP); the database user's password protects it.
+1. Push this repository to GitHub, then on [vercel.com](https://vercel.com) choose **Add New → Project** and
+   import it. The framework (Next.js) is detected automatically.
+2. Add these **environment variables** before the first deploy:
 
-Free Spaces sleep after a period of inactivity; the first visit afterwards takes about a minute to wake up.
+   | Name | Value |
+   |---|---|
+   | `MONGODB_URI` | your Atlas connection string |
+   | `MONGODB_DB` | `rag_assistant` |
+   | `GEMINI_API_KEY` | your Gemini key |
+   | `AUTH_SECRET` | a new random value: `openssl rand -base64 32` |
+   | `ALLOW_GUEST` | `true` |
+   | `NEXT_PUBLIC_MAX_PDF_MB` | `4` (Vercel rejects request bodies over 4.5 MB) |
+   | `ONNXRUNTIME_NODE_INSTALL` | `skip` (don't download GPU libraries during install) |
+
+   Optional: `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` / `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET`
+   (OAuth callback: `https://<your-app>.vercel.app/api/auth/callback/google`).
+3. In MongoDB Atlas *Network Access*, allow `0.0.0.0/0` (Vercel has no fixed IP); the database user's password protects it.
+
+How the local models fit in a serverless function: `next.config.ts` includes only the Linux x64 ONNX runtime
+binaries (about 46 MB, instead of about 300 MB for every OS), so each function is about 60 MB against Vercel's
+250 MB limit. The models (about 60 MB) download to `/tmp` on a cold start, so the first question after a quiet
+period takes a few seconds longer.
+
+**Self-hosting instead:** the `Dockerfile` builds a standalone image that serves on port 7860:
+`docker build -t rag . && docker run -p 7860:7860 --env-file .env.local rag`.
 
 ## Free-tier limits
 
@@ -138,4 +148,4 @@ Free Spaces sleep after a period of inactivity; the first visit afterwards takes
 |---|---|---|
 | MongoDB Atlas M0 | 512 MB storage, 3 search indexes | ~100 PDFs if they total under ~350 MB; uses 2 search indexes |
 | Gemini API | per-minute and per-day request limits | bulk ingestion pauses between PDFs; answers show a friendly message if the quota runs out |
-| Hugging Face Spaces | 2 vCPU, 16 GB RAM, sleeps when idle | cold start after sleep |
+| Vercel Hobby | 2 GB memory, 300 s per request, 4.5 MB request body | PDFs up to 4 MB; cold start reloads the models |

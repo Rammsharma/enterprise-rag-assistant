@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatBytes, type DocItem } from "@/lib/client-types";
+import { MAX_PDF_BYTES, MAX_PDF_MB } from "@/lib/constants";
 
 interface Job {
   name: string;
@@ -75,6 +76,12 @@ export default function UploadClient() {
     setJobs((prev) => [...prev, ...files.map((f) => ({ name: f.name, stage: "queued", message: "Waiting" }))]);
     // One at a time: the local embedding model uses the CPU, so parallel uploads would only queue up.
     for (const [k, file] of files.entries()) {
+      // Checked here too: on Vercel a too-large body is rejected before the API can explain why.
+      if (file.size > MAX_PDF_BYTES) {
+        const message = `Larger than ${MAX_PDF_MB} MB`;
+        updateJob(start + k, { stage: "error", message, error: message });
+        continue;
+      }
       try {
         await uploadOne(file, start + k);
       } catch {
@@ -98,7 +105,7 @@ export default function UploadClient() {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="text-2xl font-semibold text-white">Documents</h1>
       <p className="mt-1 text-sm text-slate-400">
-        Upload PDFs (up to 10 MB each). Each one is split into chunks, embedded locally, and indexed for hybrid search.
+        Upload PDFs (up to {MAX_PDF_MB} MB each). Each one is split into chunks, embedded locally, and indexed for hybrid search.
       </p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_260px]">
