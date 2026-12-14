@@ -34,6 +34,8 @@ COPY --from=build /app/.cache ./.cache
 COPY --from=build /app/node_modules/onnxruntime-node ./node_modules/onnxruntime-node
 COPY --from=build /app/node_modules/onnxruntime-common ./node_modules/onnxruntime-common
 COPY --from=build /app/node_modules/@huggingface/transformers ./node_modules/@huggingface/transformers
+# Keep only the Linux binaries of the ONNX runtime (drops ~220 MB of macOS/Windows builds).
+RUN rm -rf ./node_modules/onnxruntime-node/bin/napi-v*/darwin ./node_modules/onnxruntime-node/bin/napi-v*/win32
 
 # Hugging Face Spaces runs containers as user 1000.
 RUN chown -R 1000:1000 /app
