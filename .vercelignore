@@ -1,0 +1,9 @@
+.env*
+!.env.example
+INTERVIEW_GUIDE.md
+.vscode
+node_modules
+.next
+.cache
+corpus
+*.log
